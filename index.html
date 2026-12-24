@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VILLA & GARAGE — Archivo Global de Arquitectura</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif editorial) & Inter (Sans limpia) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-gold/30 selection:text-gold">
+
+    <!-- Barra de navegación superior -->
+    <header class="sticky top-0 z-40 border-b border-borderSubtle/80 bg-obsidian/85 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-lg border border-gold/50 flex items-center justify-center bg-gold/10 group-hover:bg-gold/20 transition-colors">
+                    <span class="font-serif text-gold text-xl font-semibold">V</span>
+                </div>
+                <div>
+                    <span class="font-serif text-xl sm:text-2xl tracking-wider text-white block leading-none">VILLA & GARAGE</span>
+                    <span class="text-[10px] uppercase tracking-[0.22em] text-zinc-400">Global Archive</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openExportModal()" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-borderSubtle text-xs uppercase tracking-widest text-zinc-300 hover:border-gold/60 hover:text-gold transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Exportar JS
+                </button>
+                <button onclick="openAddModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gold text-obsidian font-medium text-xs sm:text-sm tracking-wide hover:bg-[#e5c158] transition-all shadow-lg shadow-gold/10 active:scale-[0.98]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    Añadir nueva villa
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <section class="relative overflow-hidden border-b border-borderSubtle/60">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(212,175,55,0.08),_transparent_65%)] pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 relative">
+            <div class="max-w-3xl">
+                <p class="text-gold text-xs uppercase tracking-[0.28em] mb-4 flex items-center gap-3">
+                    <span class="w-8 h-[1px] bg-gold"></span>
+                    Global Luxury Real Estate Archive
+                </p>
+                <h1 class="font-serif text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-white leading-[1.05]">
+                    Arquitectura de autor & <span class="italic text-gold">colecciones</span> privadas.
+                </h1>
+                <p class="mt-6 text-zinc-400 text-base sm:text-lg font-light leading-relaxed max-w-2xl">
+                    Colección global de arquitectura contemporánea y garajes de ensueño. Explora fachadas delanteras y traseras, estilos residenciales y los vehículos seleccionados para cada entorno.
+                </p>
+            </div>
+
+            <!-- Estadísticas rápidas -->
+            <div class="mt-10 pt-8 border-t border-borderSubtle/80 grid grid-cols-3 gap-6 max-w-xl" id="stats-bar">
+                <div>
+                    <p class="font-serif text-3xl sm:text-4xl text-white" id="stat-villas">4</p>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-zinc-500 mt-1">Propiedades</p>
+                </div>
+                <div>
+                    <p class="font-serif text-3xl sm:text-4xl text-white" id="stat-countries">3</p>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-zinc-500 mt-1">Países</p>
+                </div>
+                <div>
+                    <p class="font-serif text-3xl sm:text-4xl text-gold" id="stat-cars">18+</p>
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-zinc-500 mt-1">Vehículos</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra de Filtros Interactiva -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+        <div class="bg-surface border border-borderSubtle rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Filtro por País -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <span class="text-[11px] uppercase tracking-[0.18em] text-zinc-500 whitespace-nowrap">País:</span>
+                <div class="flex flex-wrap gap-2" id="country-filters">
+                    <!-- Botones generados por JS -->
+                </div>
+            </div>
+
+            <div class="hidden lg:block w-[1px] h-8 bg-borderSubtle"></div>
+
+            <!-- Filtro por Estilo -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <span class="text-[11px] uppercase tracking-[0.18em] text-zinc-500 whitespace-nowrap">Estilo:</span>
+                <div class="flex flex-wrap gap-2" id="style-filters">
+                    <!-- Botones generados por JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Aviso informativo para cargar imágenes del chat -->
+        <div class="mt-4 flex items-center gap-3 text-xs text-zinc-400 bg-surface/60 border border-borderSubtle/60 rounded-xl px-4 py-3">
+            <svg class="w-4 h-4 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p>
+                <strong class="text-zinc-200">Tip rápido:</strong> Guarda las imágenes generadas en el chat en una carpeta <code class="text-gold bg-obsidian px-1.5 py-0.5 rounded border border-borderSubtle">img/</code> junto a este archivo, o usa el botón <span class="text-zinc-200">"Subir foto"</span> en cada tarjeta para previsualizarlas al instante aquí mismo.
+            </p>
+        </div>
+    </section>
+
+    <!-- Grid Principal de Mansiones -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+        <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <!-- Tarjetas renderizadas dinámicamente por JavaScript -->
+        </div>
+
+        <!-- Estado vacío cuando no hay coincidencias -->
+        <div id="empty-state" class="hidden text-center py-20 border border-dashed border-borderSubtle rounded-2xl bg-surface/40">
+            <p class="font-serif text-2xl text-zinc-300">No hay propiedades con estos filtros</p>
+            <p class="text-sm text-zinc-500 mt-2">Prueba a seleccionar otra ubicación o estilo arquitectónico.</p>
+            <button onclick="resetFilters()" class="mt-5 px-5 py-2 rounded-xl border border-gold/50 text-gold text-xs uppercase tracking-widest hover:bg-gold/10 transition-colors">
+                Ver todas las villas
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-borderSubtle/70 bg-obsidian py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div class="flex items-center gap-2">
+                <span class="font-serif text-base text-gold tracking-wider">VILLA & GARAGE</span>
+                <span>• Archivo privado de arquitectura y automoción</span>
+            </div>
+            <p>Diseño editorial minimalista • Listo para GitHub Pages / Vercel</p>
+        </div>
+    </footer>
+
+    <!-- ================= MODAL: DETALLES Y GARAJE ================= -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-modal shadow-2xl">
+            <div class="sticky top-0 z-10 bg-surface/95 backdrop-blur-md border-b border-borderSubtle px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p id="modal-location" class="text-[11px] uppercase tracking-[0.2em] text-gold"></p>
+                    <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl text-white mt-0.5"></h2>
+                </div>
+                <button onclick="closeDetailModal()" class="w-10 h-10 rounded-xl border border-borderSubtle flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6">
+                <!-- Selector de vista en modal -->
+                <div class="flex items-center justify-between flex-wrap gap-3">
+                    <div class="inline-flex p-1 rounded-xl bg-obsidian border border-borderSubtle">
+                        <button id="modal-tab-front" onclick="setModalView('front')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all">Fachada Delantera</button>
+                        <button id="modal-tab-rear" onclick="setModalView('rear')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all">Parte Trasera</button>
+                    </div>
+                    <span id="modal-style-badge" class="px-3 py-1 rounded-full text-[11px] uppercase tracking-wider border border-gold/40 text-gold bg-gold/10"></span>
+                </div>
+
+                <!-- Área de imagen en modal -->
+                <div class="relative aspect-[16/9] rounded-xl overflow-hidden border border-borderSubtle bg-obsidian">
+                    <img id="modal-img" src="" alt="" class="w-full h-full object-cover hidden">
+                    <div id="modal-img-placeholder" class="w-full h-full arch-placeholder flex flex-col items-center justify-center p-6 text-center">
+                        <svg class="w-12 h-12 text-gold/50 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        <p class="font-serif text-xl text-zinc-200" id="modal-placeholder-title">Vista no cargada</p>
+                        <p class="text-xs text-zinc-400 mt-1">Archivo esperado: <code id="modal-placeholder-path" class="text-gold bg-surface px-2 py-0.5 rounded border border-borderSubtle"></code></p>
+                        <label class="mt-4 cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-gold/50 text-gold text-xs hover:bg-gold/10 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Subir imagen ahora
+                            <input type="file" accept="image/*" class="hidden" onchange="handleModalImageUpload(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Descripción y Garaje -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-1 space-y-3">
+                        <h3 class="text-xs uppercase tracking-[0.2em] text-zinc-500">Concepto Arquitectónico</h3>
+                        <p id="modal-desc" class="text-sm text-zinc-300 leading-relaxed font-light"></p>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs uppercase tracking-[0.2em] text-zinc-500">Colección del Garaje</h3>
+                            <span id="modal-car-count" class="text-xs text-gold"></span>
+                        </div>
+                        <div id="modal-cars-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Lista de vehículos -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: AÑADIR NUEVA VILLA ================= -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-modal shadow-2xl">
+            <div class="sticky top-0 z-10 bg-surface/95 backdrop-blur-md border-b border-borderSubtle px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-gold">Nuevo Registro</p>
+                    <h2 class="font-serif text-2xl text-white">Añadir propiedad a la galería</h2>
+                </div>
+                <button onclick="closeAddModal()" class="w-10 h-10 rounded-xl border border-borderSubtle flex items-center justify-center text-zinc-400 hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <form id="add-villa-form" onsubmit="handleAddVilla(event)" class="p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Nombre de la Villa *</label>
+                        <input type="text" id="new-name" required placeholder="Ej. Villa Kioto Zen" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Ciudad / Ubicación *</label>
+                        <input type="text" id="new-location" required placeholder="Ej. Kioto, Japón" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">País (para filtro) *</label>
+                        <input type="text" id="new-country" required placeholder="Ej. Japón" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Estilo Arquitectónico *</label>
+                        <input type="text" id="new-style" required placeholder="Ej. Brutalismo Zen" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-gold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Descripción breve</label>
+                    <textarea id="new-desc" rows="2" placeholder="Describe los materiales, vistas o ambiente..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-gold"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Vehículos del garaje (separados por comas) *</label>
+                    <input type="text" id="new-cars" required placeholder="Ej. Nissan GT-R R34 Nismo, Lexus LFA, Porsche 911 S/T" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white focus:outline-none focus:border-gold">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <label class="block p-4 rounded-xl border border-dashed border-borderSubtle bg-obsidian/60 hover:border-gold/50 cursor-pointer text-center transition-colors">
+                        <span class="text-xs text-zinc-300 block font-medium">Foto Fachada Delantera (opcional)</span>
+                        <span id="new-front-label" class="text-[11px] text-zinc-500 mt-1 block">Haz clic para seleccionar</span>
+                        <input type="file" id="new-front-file" accept="image/*" class="hidden" onchange="updateFileLabel(this, 'new-front-label')">
+                    </label>
+                    <label class="block p-4 rounded-xl border border-dashed border-borderSubtle bg-obsidian/60 hover:border-gold/50 cursor-pointer text-center transition-colors">
+                        <span class="text-xs text-zinc-300 block font-medium">Foto Parte Trasera (opcional)</span>
+                        <span id="new-rear-label" class="text-[11px] text-zinc-500 mt-1 block">Haz clic para seleccionar</span>
+                        <input type="file" id="new-rear-file" accept="image/*" class="hidden" onchange="updateFileLabel(this, 'new-rear-label')">
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-borderSubtle">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-xl border border-borderSubtle text-xs uppercase tracking-wider text-zinc-400 hover:text-white transition-colors">Cancelar</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider hover:bg-[#e5c158] transition-colors">Guardar en la galería</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: EXPORTAR DATOS JS ================= -->
+    <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
+        <div class="bg-surface border border-borderSubtle rounded-2xl w-full max-w-2xl animate-modal shadow-2xl overflow-hidden">
+            <div class="border-b border-borderSubtle px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-gold">Código Fuente</p>
+                    <h2 class="font-serif text-2xl text-white">Exportar array <code class="text-gold text-lg">villas</code></h2>
+                </div>
+                <button onclick="closeExportModal()" class="w-9 h-9 rounded-xl border border-borderSubtle flex items-center justify-center text-zinc-400 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-zinc-400">Copia este bloque y pégalo reemplazando <code class="text-zinc-200">let villas = [...]</code> en <code class="text-zinc-200">js/data.js</code> para guardar tus nuevas propiedades de forma permanente.</p>
+                <textarea id="export-textarea" readonly rows="12" class="w-full p-4 rounded-xl bg-obsidian border border-borderSubtle text-xs font-mono text-zinc-300 focus:outline-none"></textarea>
+                <div class="flex items-center justify-between">
+                    <span id="copy-feedback" class="text-xs text-gold opacity-0 transition-opacity">✓ Copiado al portapapeles</span>
+                    <button onclick="copyExportCode()" class="px-5 py-2.5 rounded-xl bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider hover:bg-[#e5c158] transition-colors">Copiar código</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
