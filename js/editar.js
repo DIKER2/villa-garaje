@@ -1,5 +1,5 @@
 // Editar y borrar villas, y galería de fotos con etiqueta (requiere sesión para modificar)
-import { auth, db, preparar } from './firebase.js?v=3';
+import { auth, db, preparar } from './firebase.js?v=4';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot }
     from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { onAuthStateChanged }
@@ -114,7 +114,7 @@ $('extras-archivos').onchange = async evento => {
     const etiqueta = $('extras-etiqueta').value.trim() || 'Interior';
     try {
         for (const archivo of evento.target.files) {
-            const datos = await preparar(URL.createObjectURL(archivo));
+            const datos = await preparar(URL.createObjectURL(archivo), 1920, 950000);
             await addDoc(fotosDe(villaId), { etiqueta, datos, creada: Date.now() });
         }
     } catch (error) {
@@ -139,12 +139,6 @@ function pintar(fotos) {
             imagen.src = foto.datos;
             imagen.alt = nombre;
             imagen.className = 'w-full aspect-video object-cover cursor-pointer';
-            imagen.onclick = () => {
-                $('modal-img').src = foto.datos;
-                $('modal-img').classList.remove('hidden');
-                $('modal-img-placeholder').classList.add('hidden');
-                $('modal-img').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            };
             const pie = document.createElement('figcaption');
             pie.className = 'px-2 py-1 text-xs text-zinc-300';
             pie.textContent = nombre;

@@ -30,11 +30,12 @@ function pintarEstado(texto, color) {
 
 // Reduce una foto subida (blob:) para que quepa en la base de datos.
 // foto: ruta o dirección temporal; devuelve lo que se va a guardar
-export async function preparar(foto) {
+// maxAncho: ancho máximo en píxeles; maxLargo: tamaño máximo del texto guardado
+export async function preparar(foto, maxAncho = 1600, maxLargo = 450000) {
     if (!foto) return null;
     if (!foto.startsWith('blob:')) return foto;
     const imagen = await createImageBitmap(await (await fetch(foto)).blob());
-    let ancho = Math.min(1280, imagen.width);
+    let ancho = Math.min(maxAncho, imagen.width);
     let calidad = 0.8;
     let resultado;
     do {
@@ -45,7 +46,7 @@ export async function preparar(foto) {
         resultado = lienzo.toDataURL('image/jpeg', calidad);
         ancho = Math.round(ancho * 0.85);
         calidad = Math.max(0.5, calidad - 0.05);
-    } while (resultado.length > 450000); // cada documento admite 1 MB como máximo
+    } while (resultado.length > maxLargo); // cada documento admite 1 MB como máximo
     return resultado;
 }
 
@@ -107,7 +108,7 @@ function buscarFotos() {
 // Se ejecuta al entrar y cada vez que cambia algo en la base de datos
 onSnapshot(coleccion, { includeMetadataChanges: true }, datos => {
     if (datos.metadata.fromCache) pintarEstado('Sin conexión', '#f59e0b');
-    else pintarEstado('Conectado · v3', '#22c55e');
+    else pintarEstado('Conectado · v4', '#22c55e');
     if ((datos.empty && !cargadas) || datos.docChanges().length === 0) return;
     cargadas = true;
 
