@@ -69,7 +69,10 @@ window.guardarVilla = async villa => {
 
 // Botones "Subir foto" y "Cambiar foto". lado: 'front' o 'rear'; url: foto elegida
 window.guardarFotoVilla = async (villa, lado, url) => {
-    if (!auth.currentUser) return; // sin sesión solo es una vista previa
+    if (!auth.currentUser) {
+        alert('Pulsa Entrar antes de subir la foto, si no, no se guarda.');
+        return;
+    }
     try {
         await updateDoc(doc(coleccion, villa.id), { [lado + 'Preview']: await preparar(url) });
     } catch (error) {
@@ -104,7 +107,7 @@ function buscarFotos() {
 // Se ejecuta al entrar y cada vez que cambia algo en la base de datos
 onSnapshot(coleccion, { includeMetadataChanges: true }, datos => {
     if (datos.metadata.fromCache) pintarEstado('Sin conexión', '#f59e0b');
-    else pintarEstado('Conectado', '#22c55e');
+    else pintarEstado('Conectado · v3', '#22c55e');
     if ((datos.empty && !cargadas) || datos.docChanges().length === 0) return;
     cargadas = true;
 

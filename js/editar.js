@@ -1,5 +1,5 @@
 // Editar y borrar villas, y galería de fotos con etiqueta (requiere sesión para modificar)
-import { auth, db, preparar } from './firebase.js';
+import { auth, db, preparar } from './firebase.js?v=3';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot }
     from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { onAuthStateChanged }
@@ -27,8 +27,9 @@ function prepararFormulario(id) {
 const abrirNueva = window.openAddModal;
 window.openAddModal = () => { prepararFormulario(null); abrirNueva(); };
 
-function editar() {
-    const villa = villas.find(v => v.id === currentModalVillaId);
+// id: villa a editar
+function editar(id) {
+    const villa = villas.find(v => v.id === id);
     prepararFormulario(villa.id);
     $('new-name').value = villa.name;
     $('new-location').value = villa.location;
@@ -69,8 +70,9 @@ window.handleAddVilla = async evento => {
     botonGuardar.disabled = false;
 };
 
-async function borrar() {
-    const villa = villas.find(v => v.id === currentModalVillaId);
+// id: villa a borrar
+async function borrar(id) {
+    const villa = villas.find(v => v.id === id);
     if (!confirm(`¿Borrar "${villa.name}" y sus fotos? No se puede deshacer.`)) return;
     try {
         const fotos = await getDocs(fotosDe(villa.id));
@@ -102,8 +104,10 @@ seccion.innerHTML = `
         <button id="boton-borrar" class="px-4 py-2 rounded-xl border border-red-500/50 text-xs text-red-400">Borrar casa</button>
     </div>`;
 $('modal-cars-list').closest('.p-6').appendChild(seccion);
-$('boton-editar').onclick = editar;
-$('boton-borrar').onclick = borrar;
+$('boton-editar').onclick = () => editar(currentModalVillaId);
+$('boton-borrar').onclick = () => borrar(currentModalVillaId);
+window.editarVilla = editar;
+window.borrarVilla = borrar;
 
 $('extras-archivos').onchange = async evento => {
     const villaId = currentModalVillaId;
@@ -174,4 +178,7 @@ window.openDetailModal = id => {
         error => { $('extras-lista').textContent = 'No se han podido cargar (' + error.code + ')'; });
 };
 
-onAuthStateChanged(auth, mostrarEditor);
+onAuthStateChanged(auth, usuario => {
+    document.body.classList.toggle('editor', !!usuario); // muestra los botones de las tarjetas
+    mostrarEditor();
+});

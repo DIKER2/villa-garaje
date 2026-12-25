@@ -21,3 +21,7 @@
 .animate-modal {
     animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Botones que solo se ven con la sesión iniciada */
+.solo-editor { display: none; }
+body.editor .solo-editor { display: flex; }

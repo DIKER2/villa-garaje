@@ -139,7 +139,12 @@ function renderGallery() {
                 ` : ''}
             </div>
 
-            <!-- Información de la tarjeta -->
+            <div class="solo-editor gap-2 px-6 pt-4">
+                    <button onclick="editarVilla('${villa.id}')" class="px-4 py-2 rounded-xl border border-gold/60 text-xs text-gold">Editar</button>
+                    <button onclick="borrarVilla('${villa.id}')" class="px-4 py-2 rounded-xl border border-red-500/60 text-xs text-red-400">Borrar</button>
+                </div>
+
+                <!-- Información de la tarjeta -->
             <div class="p-6 flex-1 flex flex-col">
                 <div class="flex items-start justify-between gap-3">
                     <div>
