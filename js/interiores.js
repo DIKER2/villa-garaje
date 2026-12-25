@@ -33,6 +33,7 @@ function fotoDe(villa, vista) {
 
 // villa: villa a la que pertenece; vista: hueco elegido; url: foto temporal subida
 function guardarFoto(villa, vista, url) {
+    if (vista === 'front' || vista === 'rear') window.guardarFotoVilla?.(villa, vista, url);
     if (vista === 'front') villa.frontPreview = url;
     else if (vista === 'rear') villa.rearPreview = url;
     else (interiores[villa.id] ??= {})[vista.split('-')[1]] = url;

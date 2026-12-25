@@ -335,8 +335,8 @@ function openExportModal() {
     const cleanData = villas.map(v => ({
         ...v,
         // Las fotos subidas con el botón (blob:) son temporales y no se exportan
-        frontPreview: v.frontPreview?.startsWith('blob:') ? null : v.frontPreview,
-        rearPreview: v.rearPreview?.startsWith('blob:') ? null : v.rearPreview
+        frontPreview: /^(blob|data):/.test(v.frontPreview) ? null : v.frontPreview,
+        rearPreview: /^(blob|data):/.test(v.rearPreview) ? null : v.rearPreview
     }));
     const code = `let villas = ${JSON.stringify(cleanData, null, 4)};`;
     document.getElementById('export-textarea').value = code;

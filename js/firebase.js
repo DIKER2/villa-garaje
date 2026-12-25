@@ -2,7 +2,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
     from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, collection, doc, onSnapshot, setDoc, getDocsFromServer, writeBatch }
+import { getFirestore, collection, doc, onSnapshot, setDoc, updateDoc, getDocsFromServer, writeBatch }
     from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const app = initializeApp({
@@ -16,6 +16,8 @@ const app = initializeApp({
 const auth = getAuth(app);
 const db = getFirestore(app);
 const coleccion = collection(db, 'villas');
+let cargadas = false;
+export { auth, db };
 
 const estado = document.getElementById('estado-conexion');
 const botonSesion = document.getElementById('boton-sesion');
@@ -26,24 +28,52 @@ function pintarEstado(texto, color) {
     estado.querySelector('b').textContent = texto;
 }
 
-// Las fotos subidas desde el navegador (blob:) son temporales y no se guardan
-const limpiar = foto => (!foto || foto.startsWith('blob:')) ? null : foto;
+// Reduce una foto subida (blob:) para que quepa en la base de datos.
+// foto: ruta o dirección temporal; devuelve lo que se va a guardar
+export async function preparar(foto) {
+    if (!foto) return null;
+    if (!foto.startsWith('blob:')) return foto;
+    const imagen = await createImageBitmap(await (await fetch(foto)).blob());
+    let ancho = Math.min(1280, imagen.width);
+    let calidad = 0.8;
+    let resultado;
+    do {
+        const lienzo = document.createElement('canvas');
+        lienzo.width = ancho;
+        lienzo.height = Math.round(imagen.height * ancho / imagen.width);
+        lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+        resultado = lienzo.toDataURL('image/jpeg', calidad);
+        ancho = Math.round(ancho * 0.85);
+        calidad = Math.max(0.5, calidad - 0.05);
+    } while (resultado.length > 450000); // cada documento admite 1 MB como máximo
+    return resultado;
+}
 
 // villa: objeto de la villa; orden: posición en la galería (menor = antes)
-function guardar(villa, orden) {
+async function guardar(villa, orden) {
     return {
         ...villa,
         orden,
-        frontPreview: limpiar(villa.frontPreview),
-        rearPreview: limpiar(villa.rearPreview)
+        frontPreview: await preparar(villa.frontPreview),
+        rearPreview: await preparar(villa.rearPreview)
     };
 }
 
 window.guardarVilla = async villa => {
     try {
-        await setDoc(doc(coleccion, villa.id), guardar(villa, -Date.now()));
+        await setDoc(doc(coleccion, villa.id), await guardar(villa, -Date.now()));
     } catch (error) {
-        alert('No se ha podido guardar: ' + error.code);
+        alert('No se ha podido guardar: ' + (error.code || error.message));
+    }
+};
+
+// Botones "Subir foto" y "Cambiar foto". lado: 'front' o 'rear'; url: foto elegida
+window.guardarFotoVilla = async (villa, lado, url) => {
+    if (!auth.currentUser) return; // sin sesión solo es una vista previa
+    try {
+        await updateDoc(doc(coleccion, villa.id), { [lado + 'Preview']: await preparar(url) });
+    } catch (error) {
+        alert('No se ha podido guardar la foto: ' + (error.code || error.message));
     }
 };
 
@@ -52,7 +82,9 @@ async function subirVillasIniciales() {
     const actuales = await getDocsFromServer(coleccion);
     if (!actuales.empty) return;
     const lote = writeBatch(db);
-    villas.forEach((villa, i) => lote.set(doc(coleccion, villa.id), guardar(villa, i)));
+    for (const [i, villa] of villas.entries()) {
+        lote.set(doc(coleccion, villa.id), await guardar(villa, i));
+    }
     await lote.commit();
 }
 
@@ -73,7 +105,8 @@ function buscarFotos() {
 onSnapshot(coleccion, { includeMetadataChanges: true }, datos => {
     if (datos.metadata.fromCache) pintarEstado('Sin conexión', '#f59e0b');
     else pintarEstado('Conectado', '#22c55e');
-    if (datos.empty || datos.docChanges().length === 0) return;
+    if ((datos.empty && !cargadas) || datos.docChanges().length === 0) return;
+    cargadas = true;
 
     villas = datos.docs.map(d => d.data()).sort((a, b) => a.orden - b.orden);
     villas.forEach(v => { cardViews[v.id] ??= 'front'; });
