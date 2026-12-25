@@ -105,10 +105,25 @@ function buscarFotos() {
     }));
 }
 
+const escuchadas = new Set();
+
+// id: villa cuyas fotos con etiqueta queremos mostrar en la galería
+function escucharFotos(id) {
+    if (escuchadas.has(id)) return;
+    escuchadas.add(id);
+    onSnapshot(collection(db, 'villas', id, 'fotos'), datos => {
+        extras[id] = datos.docs
+            .map(d => ({ clave: d.id, ...d.data() }))
+            .sort((a, b) => a.creada - b.creada)
+            .map(d => ({ clave: d.clave, nombre: d.etiqueta, src: d.datos }));
+        refrescarFotos();
+    }, error => console.warn('Fotos de ' + id + ': ' + error.code));
+}
+
 // Se ejecuta al entrar y cada vez que cambia algo en la base de datos
 onSnapshot(coleccion, { includeMetadataChanges: true }, datos => {
     if (datos.metadata.fromCache) pintarEstado('Sin conexión', '#f59e0b');
-    else pintarEstado('Conectado · v4', '#22c55e');
+    else pintarEstado('Conectado · v5', '#22c55e');
     if ((datos.empty && !cargadas) || datos.docChanges().length === 0) return;
     cargadas = true;
 
@@ -118,6 +133,7 @@ onSnapshot(coleccion, { includeMetadataChanges: true }, datos => {
     renderFilters();
     renderGallery();
     buscarFotos();
+    villas.forEach(villa => escucharFotos(villa.id));
 }, error => pintarEstado('Error: ' + error.code, '#ef4444'));
 
 onAuthStateChanged(auth, async usuario => {

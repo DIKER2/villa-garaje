@@ -87,56 +87,20 @@ function renderGallery() {
     grid.innerHTML = filtered.map(villa => {
         const view = cardViews[villa.id] || 'front';
         buscarInteriores(villa);
-        const { src: imgSrc, ruta: expectedPath, nombre: viewLabel } = fotoDe(villa, view);
+        const fotos = listaFotos(villa);
+        const foto = fotos.find(f => f.clave === view) ?? fotos[0];
 
         return `
         <article class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden hover:border-gold/40 transition-all duration-300 flex flex-col group shadow-xl shadow-black/30">
-            <!-- Área de imagen / placeholder interactivo -->
+            <!-- Galería de la tarjeta -->
             <div class="relative aspect-[16/10] bg-obsidian overflow-hidden border-b border-borderSubtle">
-                ${imgSrc 
-                    ? `<img src="${imgSrc}" alt="${villa.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">`
-                    : `
-                    <div class="w-full h-full arch-placeholder flex flex-col items-center justify-center p-6 text-center">
-                        <div class="w-11 h-11 rounded-full border border-gold/30 bg-gold/5 flex items-center justify-center mb-3">
-                            <svg class="w-5 h-5 text-gold/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        </div>
-                        <p class="text-[11px] uppercase tracking-[0.2em] text-zinc-400">${viewLabel}</p>
-                        <code class="mt-1.5 text-xs text-gold bg-surface/90 px-2.5 py-1 rounded-md border border-borderSubtle">${expectedPath}</code>
-                        <label class="mt-4 cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface border border-borderSubtle text-xs text-zinc-200 hover:border-gold/60 hover:text-gold transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            Subir foto
-                            <input type="file" accept="image/*" class="hidden" onchange="handleCardImageUpload(event, '${villa.id}', '${view}')">
-                        </label>
-                    </div>
-                    `
-                }
-
-                <!-- Badge de estilo flotante -->
+                ${foto
+                    ? `<img src="${foto.src}" alt="${villa.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]">`
+                    : `<div class="w-full h-full arch-placeholder flex items-center justify-center text-xs text-zinc-500">Sin fotos todavía</div>`}
                 <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[10px] uppercase tracking-widest bg-obsidian/80 backdrop-blur-md border border-borderSubtle text-zinc-200">
                     ${villa.style}
                 </span>
-
-                <!-- Toggle Fachada / Trasera -->
-                <div class="absolute bottom-3 left-3 inline-flex p-1 rounded-xl bg-obsidian/85 backdrop-blur-md border border-borderSubtle">
-                    <button onclick="toggleCardView('${villa.id}', 'front')" class="px-3 py-1 rounded-lg text-[11px] font-medium transition-all ${view === 'front' ? 'bg-gold text-obsidian' : 'text-zinc-300 hover:text-white'}">
-                        Fachada
-                    </button>
-                    <button onclick="toggleCardView('${villa.id}', 'rear')" class="px-3 py-1 rounded-lg text-[11px] font-medium transition-all ${view === 'rear' ? 'bg-gold text-obsidian' : 'text-zinc-300 hover:text-white'}">
-                        Trasera
-                    </button>
-                    <button onclick="toggleCardView('${villa.id}', 'int-1')" class="px-3 py-1 rounded-lg text-[11px] font-medium transition-all ${view.startsWith('int') ? 'bg-gold text-obsidian' : 'text-zinc-300 hover:text-white'}">
-                        Interior
-                    </button>
-                </div>
-                ${view.startsWith('int') ? `<div class="absolute top-3 right-3 flex flex-wrap justify-end gap-1 max-w-[60%]">${botonesInterior(villa, view, v => `toggleCardView('${villa.id}', '${v}')`)}</div>` : ''}
-
-                <!-- Botón rápido para cambiar foto si ya está cargada -->
-                ${imgSrc ? `
-                <label class="absolute bottom-3 right-3 cursor-pointer px-2.5 py-1.5 rounded-lg bg-obsidian/80 backdrop-blur-md border border-borderSubtle text-[10px] uppercase tracking-wider text-zinc-300 hover:text-gold hover:border-gold/50 transition-colors">
-                    Cambiar foto
-                    <input type="file" accept="image/*" class="hidden" onchange="handleCardImageUpload(event, '${villa.id}', '${view}')">
-                </label>
-                ` : ''}
+                <div class="absolute bottom-3 left-3 right-3 flex gap-1.5 overflow-x-auto">${foto ? botonesFotos(fotos, foto, c => `toggleCardView('${villa.id}', '${c}')`) : ''}</div>
             </div>
 
             <div class="solo-editor gap-2 px-6 pt-4">
@@ -182,17 +146,6 @@ function toggleCardView(villaId, view) {
     renderGallery();
 }
 
-function handleCardImageUpload(event, villaId, view) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const villa = villas.find(v => v.id === villaId);
-    if (villa) {
-        guardarFoto(villa, view, url);
-        renderGallery();
-    }
-}
-
 // ================= MODAL DE DETALLES =================
 function openDetailModal(villaId) {
     const villa = villas.find(v => v.id === villaId);
@@ -227,44 +180,13 @@ function setModalView(view) {
 function updateModalImage() {
     const villa = villas.find(v => v.id === currentModalVillaId);
     if (!villa) return;
-
-    const tabFront = document.getElementById('modal-tab-front');
-    const tabRear = document.getElementById('modal-tab-rear');
-    const base = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all ';
-    tabFront.className = base + (currentModalView === 'front' ? 'bg-gold text-obsidian' : 'text-zinc-400 hover:text-white');
-    tabRear.className = base + (currentModalView === 'rear' ? 'bg-gold text-obsidian' : 'text-zinc-400 hover:text-white');
-
-    const esInterior = currentModalView.startsWith('int');
-    document.getElementById('modal-tab-interior').className = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all ' + (esInterior ? 'bg-gold text-obsidian' : 'text-zinc-400 hover:text-white');
-    document.getElementById('modal-interiores').innerHTML = esInterior
-        ? botonesInterior(villa, currentModalView, v => `setModalView('${v}')`) : '';
-
+    const fotos = listaFotos(villa);
+    const foto = fotos.find(f => f.clave === currentModalView) ?? fotos[0];
     const imgEl = document.getElementById('modal-img');
-    const placeholderEl = document.getElementById('modal-img-placeholder');
-    const { src, ruta: path, nombre } = fotoDe(villa, currentModalView);
-
-    if (src) {
-        imgEl.src = src;
-        imgEl.classList.remove('hidden');
-        placeholderEl.classList.add('hidden');
-    } else {
-        imgEl.classList.add('hidden');
-        placeholderEl.classList.remove('hidden');
-        document.getElementById('modal-placeholder-title').textContent = nombre + ': sin foto';
-        document.getElementById('modal-placeholder-path').textContent = path;
-    }
-}
-
-function handleModalImageUpload(event) {
-    const file = event.target.files[0];
-    if (!file || !currentModalVillaId) return;
-    const url = URL.createObjectURL(file);
-    const villa = villas.find(v => v.id === currentModalVillaId);
-    if (villa) {
-        guardarFoto(villa, currentModalView, url);
-        updateModalImage();
-        renderGallery();
-    }
+    document.getElementById('modal-area').classList.toggle('hidden', !foto);
+    document.getElementById('modal-chips').innerHTML = foto
+        ? botonesFotos(fotos, foto, c => `setModalView('${c}')`) : '';
+    if (foto) imgEl.src = foto.src;
 }
 
 function closeDetailModal() {

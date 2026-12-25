@@ -1,5 +1,5 @@
 // Editar y borrar villas, y galería de fotos con etiqueta (requiere sesión para modificar)
-import { auth, db, preparar } from './firebase.js?v=4';
+import { auth, db, preparar } from './firebase.js?v=5';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot }
     from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { onAuthStateChanged }
@@ -88,7 +88,7 @@ async function borrar(id) {
 const seccion = document.createElement('div');
 seccion.className = 'space-y-3 border-t border-borderSubtle pt-4';
 seccion.innerHTML = `
-    <h3 class="text-xs uppercase tracking-[0.2em] text-zinc-500">Más fotos</h3>
+    <h3 class="text-xs uppercase tracking-[0.2em] text-zinc-500">Gestionar fotos con etiqueta</h3>
     <div id="extras-lista" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
     <div id="extras-editor" class="hidden flex-wrap items-center gap-3">
         <input id="extras-etiqueta" list="etiquetas" placeholder="Etiqueta: Salón, Cocina..." class="px-3 py-2 rounded-xl bg-obsidian border border-borderSubtle text-sm text-white">
@@ -111,7 +111,7 @@ window.borrarVilla = borrar;
 
 $('extras-archivos').onchange = async evento => {
     const villaId = currentModalVillaId;
-    const etiqueta = $('extras-etiqueta').value.trim() || 'Interior';
+    const etiqueta = $('extras-etiqueta').value.trim() || 'Foto';
     try {
         for (const archivo of evento.target.files) {
             const datos = await preparar(URL.createObjectURL(archivo), 1920, 950000);
@@ -157,6 +157,7 @@ function pintar(fotos) {
 }
 
 function mostrarEditor() {
+    seccion.classList.toggle('hidden', !auth.currentUser);
     $('extras-editor').classList.toggle('hidden', !auth.currentUser);
     $('extras-editor').classList.toggle('flex', !!auth.currentUser);
 }

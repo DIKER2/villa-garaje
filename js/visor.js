@@ -30,7 +30,7 @@ function grupoDe(imagen) {
     }
     const src = imagen.getAttribute('src');
     for (const villa of villas) {
-        const suyas = [villa.frontPreview, villa.rearPreview, ...Object.values(interiores[villa.id] ?? {})].filter(Boolean);
+        const suyas = listaFotos(villa).map(f => f.src);
         if (suyas.includes(src)) return suyas;
     }
     return [src];
