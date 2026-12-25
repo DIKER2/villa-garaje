@@ -7,7 +7,8 @@ Galería web de villas de arquitectura contemporánea, cada una con su fachada d
 - Filtrar las villas por país y por estilo.
 - Cambiar entre la fachada y la parte trasera.
 - Abrir una ficha con la descripción y la lista de coches.
-- Añadir una villa desde un formulario (se pierde al recargar la página).
+- Añadir una villa desde un formulario, iniciando sesión con una cuenta autorizada.
+- Ver fotos de interior.
 - Exportar los datos para guardarlos en `js/data.js`.
 
 ## Tecnologías
@@ -29,6 +30,8 @@ img/                    fotos
 
 Descarga el proyecto y abre `index.html` en el navegador. No hay que instalar nada, pero sí necesitas conexión a internet para Tailwind y las fuentes.
 
-## Próximos pasos
+## Base de datos
 
-- Guardar las villas en una base de datos con Firebase.
+Las villas se guardan en Firebase (Firestore). Solo las cuentas autorizadas pueden editarlas.
+
+Última actualización: 25 de diciembre de 2026.
