@@ -123,7 +123,7 @@ function escucharFotos(id) {
 // Se ejecuta al entrar y cada vez que cambia algo en la base de datos
 onSnapshot(coleccion, { includeMetadataChanges: true }, datos => {
     if (datos.metadata.fromCache) pintarEstado('Sin conexión', '#f59e0b');
-    else pintarEstado('Conectado · v5', '#22c55e');
+    else pintarEstado('Conectado · v6', '#22c55e');
     if ((datos.empty && !cargadas) || datos.docChanges().length === 0) return;
     cargadas = true;
 

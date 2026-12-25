@@ -1,5 +1,5 @@
 // Editar y borrar villas, y galería de fotos con etiqueta (requiere sesión para modificar)
-import { auth, db, preparar } from './firebase.js?v=5';
+import { auth, db, preparar } from './firebase.js?v=6';
 import { collection, doc, addDoc, updateDoc, deleteDoc, getDocs, onSnapshot }
     from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { onAuthStateChanged }
@@ -99,11 +99,33 @@ seccion.innerHTML = `
         <label class="cursor-pointer px-4 py-2 rounded-xl border border-gold/50 text-gold text-xs">
             Añadir fotos <input id="extras-archivos" type="file" accept="image/*" multiple class="hidden">
         </label>
+        <button id="boton-gemini" class="px-4 py-2 rounded-xl border border-gold/50 text-gold text-xs">✨ Crear con Gemini</button>
         <span class="flex-1"></span>
         <button id="boton-editar" class="px-4 py-2 rounded-xl border border-borderSubtle text-xs text-zinc-200">Editar casa</button>
         <button id="boton-borrar" class="px-4 py-2 rounded-xl border border-red-500/50 text-xs text-red-400">Borrar casa</button>
     </div>`;
 $('modal-cars-list').closest('.p-6').appendChild(seccion);
+
+// Aquí se muestra el texto que se le va a pedir a Gemini, por si hay que copiarlo a mano
+const textoGemini = document.createElement('textarea');
+textoGemini.rows = 4;
+textoGemini.readOnly = true;
+textoGemini.hidden = true;
+textoGemini.className = 'w-full p-3 rounded-xl bg-obsidian border border-borderSubtle text-xs text-zinc-300';
+seccion.appendChild(textoGemini);
+
+$('boton-gemini').onclick = () => {
+    const villa = villas.find(v => v.id === currentModalVillaId);
+    const zona = $('extras-etiqueta').value.trim() || 'Salón';
+    textoGemini.value = `Crea una imagen fotorrealista en formato 16:9 de la zona "${zona}" de esta casa. `
+        + `Casa: ${villa.name}, en ${villa.location}. Estilo: ${villa.style}. ${villa.description} `
+        + `Si aparecen coches, usa solo estos: ${villa.cars.join(', ')}. `
+        + 'Mantén los mismos materiales y arquitectura de la foto que adjunto. Sin texto ni personas.';
+    textoGemini.hidden = false;
+    textoGemini.select();
+    navigator.clipboard?.writeText(textoGemini.value).catch(() => {});
+    window.open('https://gemini.google.com/app', '_blank', 'noopener');
+};
 $('boton-editar').onclick = () => editar(currentModalVillaId);
 $('boton-borrar').onclick = () => borrar(currentModalVillaId);
 window.editarVilla = editar;
@@ -169,6 +191,7 @@ window.openDetailModal = id => {
     mostrarEditor();
     dejarDeEscuchar?.();
     $('extras-lista').textContent = 'Cargando...';
+    textoGemini.hidden = true;
     dejarDeEscuchar = onSnapshot(fotosDe(id), datos => pintar(datos.docs),
         error => { $('extras-lista').textContent = 'No se han podido cargar (' + error.code + ')'; });
 };
