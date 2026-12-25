@@ -155,9 +155,12 @@
                     <div class="inline-flex p-1 rounded-xl bg-obsidian border border-borderSubtle">
                         <button id="modal-tab-front" onclick="setModalView('front')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all">Fachada Delantera</button>
                         <button id="modal-tab-rear" onclick="setModalView('rear')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all">Parte Trasera</button>
+                        <button id="modal-tab-interior" onclick="setModalView('int-1')" class="px-4 py-1.5 rounded-lg text-xs font-medium transition-all">Interior</button>
                     </div>
                     <span id="modal-style-badge" class="px-3 py-1 rounded-full text-[11px] uppercase tracking-wider border border-gold/40 text-gold bg-gold/10"></span>
                 </div>
+                <div id="modal-interiores" class="flex flex-wrap gap-1.5"></div>
+
 
                 <!-- Área de imagen en modal -->
                 <div class="relative aspect-[16/9] rounded-xl overflow-hidden border border-borderSubtle bg-obsidian">
@@ -285,6 +288,7 @@
     </div>
 
     <script src="js/data.js"></script>
+    <script src="js/interiores.js"></script>
     <script src="js/app.js"></script>
     <script type="module" src="js/firebase.js"></script>
     <!-- Indicador de conexión -->

@@ -86,9 +86,8 @@ function renderGallery() {
     emptyState.classList.add('hidden');
     grid.innerHTML = filtered.map(villa => {
         const view = cardViews[villa.id] || 'front';
-        const imgSrc = view === 'front' ? villa.frontPreview : villa.rearPreview;
-        const expectedPath = view === 'front' ? villa.frontPath : villa.rearPath;
-        const viewLabel = view === 'front' ? 'Fachada delantera' : 'Parte trasera';
+        buscarInteriores(villa);
+        const { src: imgSrc, ruta: expectedPath, nombre: viewLabel } = fotoDe(villa, view);
 
         return `
         <article class="bg-surface border border-borderSubtle rounded-2xl overflow-hidden hover:border-gold/40 transition-all duration-300 flex flex-col group shadow-xl shadow-black/30">
@@ -125,7 +124,11 @@ function renderGallery() {
                     <button onclick="toggleCardView('${villa.id}', 'rear')" class="px-3 py-1 rounded-lg text-[11px] font-medium transition-all ${view === 'rear' ? 'bg-gold text-obsidian' : 'text-zinc-300 hover:text-white'}">
                         Trasera
                     </button>
+                    <button onclick="toggleCardView('${villa.id}', 'int-1')" class="px-3 py-1 rounded-lg text-[11px] font-medium transition-all ${view.startsWith('int') ? 'bg-gold text-obsidian' : 'text-zinc-300 hover:text-white'}">
+                        Interior
+                    </button>
                 </div>
+                ${view.startsWith('int') ? `<div class="absolute top-3 right-3 flex flex-wrap justify-end gap-1 max-w-[60%]">${botonesInterior(villa, view, v => `toggleCardView('${villa.id}', '${v}')`)}</div>` : ''}
 
                 <!-- Botón rápido para cambiar foto si ya está cargada -->
                 ${imgSrc ? `
@@ -180,8 +183,7 @@ function handleCardImageUpload(event, villaId, view) {
     const url = URL.createObjectURL(file);
     const villa = villas.find(v => v.id === villaId);
     if (villa) {
-        if (view === 'front') villa.frontPreview = url;
-        else villa.rearPreview = url;
+        guardarFoto(villa, view, url);
         renderGallery();
     }
 }
@@ -223,18 +225,18 @@ function updateModalImage() {
 
     const tabFront = document.getElementById('modal-tab-front');
     const tabRear = document.getElementById('modal-tab-rear');
-    if (currentModalView === 'front') {
-        tabFront.className = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all bg-gold text-obsidian';
-        tabRear.className = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-white';
-    } else {
-        tabRear.className = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all bg-gold text-obsidian';
-        tabFront.className = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-white';
-    }
+    const base = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all ';
+    tabFront.className = base + (currentModalView === 'front' ? 'bg-gold text-obsidian' : 'text-zinc-400 hover:text-white');
+    tabRear.className = base + (currentModalView === 'rear' ? 'bg-gold text-obsidian' : 'text-zinc-400 hover:text-white');
+
+    const esInterior = currentModalView.startsWith('int');
+    document.getElementById('modal-tab-interior').className = 'px-4 py-1.5 rounded-lg text-xs font-medium transition-all ' + (esInterior ? 'bg-gold text-obsidian' : 'text-zinc-400 hover:text-white');
+    document.getElementById('modal-interiores').innerHTML = esInterior
+        ? botonesInterior(villa, currentModalView, v => `setModalView('${v}')`) : '';
 
     const imgEl = document.getElementById('modal-img');
     const placeholderEl = document.getElementById('modal-img-placeholder');
-    const src = currentModalView === 'front' ? villa.frontPreview : villa.rearPreview;
-    const path = currentModalView === 'front' ? villa.frontPath : villa.rearPath;
+    const { src, ruta: path, nombre } = fotoDe(villa, currentModalView);
 
     if (src) {
         imgEl.src = src;
@@ -243,7 +245,7 @@ function updateModalImage() {
     } else {
         imgEl.classList.add('hidden');
         placeholderEl.classList.remove('hidden');
-        document.getElementById('modal-placeholder-title').textContent = currentModalView === 'front' ? 'Fachada delantera sin cargar' : 'Parte trasera sin cargar';
+        document.getElementById('modal-placeholder-title').textContent = nombre + ': sin foto';
         document.getElementById('modal-placeholder-path').textContent = path;
     }
 }
@@ -254,8 +256,7 @@ function handleModalImageUpload(event) {
     const url = URL.createObjectURL(file);
     const villa = villas.find(v => v.id === currentModalVillaId);
     if (villa) {
-        if (currentModalView === 'front') villa.frontPreview = url;
-        else villa.rearPreview = url;
+        guardarFoto(villa, currentModalView, url);
         updateModalImage();
         renderGallery();
     }
