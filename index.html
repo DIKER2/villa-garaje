@@ -34,7 +34,8 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                     Exportar JS
                 </button>
-                <button onclick="openAddModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gold text-obsidian font-medium text-xs sm:text-sm tracking-wide hover:bg-[#e5c158] transition-all shadow-lg shadow-gold/10 active:scale-[0.98]">
+                <button id="boton-sesion" class="px-4 py-2 rounded-xl border border-borderSubtle text-xs uppercase tracking-widest text-zinc-300 hover:border-gold/60 hover:text-gold transition-colors">Entrar</button>
+                <button id="boton-add" style="display:none" onclick="openAddModal()" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gold text-obsidian font-medium text-xs sm:text-sm tracking-wide hover:bg-[#e5c158] transition-all shadow-lg shadow-gold/10 active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                     Añadir nueva villa
                 </button>
@@ -285,5 +286,11 @@
 
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
+    <script type="module" src="js/firebase.js"></script>
+    <!-- Indicador de conexión -->
+    <div id="estado-conexion" class="fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3 py-2 rounded-full bg-surface border border-borderSubtle text-xs text-zinc-300">
+        <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
+        <b class="font-normal">Conectando…</b>
+    </div>
 </body>
 </html>

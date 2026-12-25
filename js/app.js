@@ -314,6 +314,7 @@ function handleAddVilla(event) {
     };
 
     villas.unshift(newVilla);
+    window.guardarVilla?.(newVilla); // la guarda en Firebase
     cardViews[newVilla.id] = 'front';
 
     document.getElementById('add-villa-form').reset();
